@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-M">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Calculadora de ISAT</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: grid;
+            place-items: center;
+            min-height: 90vh;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .calculator {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 320px;
+        }
+        .calculator h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box; /* Garante que o padding não afete a largura */
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            color: #0056b3;
+            display: none; /* Começa escondido */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h1>Calculadora de Meta ISAT</h1>
+        
+        <div class="form-group">
+            <label for="currentRatings">Nº total de pesquisas atuais (Notas)</label>
+            <input type="number" id="currentRatings" placeholder="ex: 15 ">
+        </div>
+        
+        <div class="form-group">
+            <label for="currentAverage">ISAT Atual (Média)</label>
+            <input type="number" step="0.01" id="currentAverage" placeholder="ex: 3,30">
+        </div>
+        
+        <div class="form-group">
+            <label for="targetAverage">ISAT Desejado (ISAT Q1)</label>
+            <input type="number" step="0.01" id="targetAverage" placeholder="ex: 3,42">
+        </div>
+        
+        <button id="calculateBtn">Calcular</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Adiciona um "ouvinte" ao botão. Quando clicado, ele executa a função calcular.
+        document.getElementById('calculateBtn').addEventListener('click', calcular);
+
+        function calcular() {
+            // 1. Pega os valores dos campos de input
+            const N = parseFloat(document.getElementById('currentRatings').value);
+            const C = parseFloat(document.getElementById('currentAverage').value);
+            const T = parseFloat(document.getElementById('targetAverage').value);
+            
+            const resultDiv = document.getElementById('result');
+
+            // 2. Validação dos dados (verificações de erro)
+            if (isNaN(N) || isNaN(C) || isNaN(T) || N <= 0) {
+                resultDiv.textContent = "Por favor, preencha todos os campos com números válidos.";
+                resultDiv.style.backgroundColor = "#fff0f0";
+                resultDiv.style.borderColor = "#ffbaba";
+                resultDiv.style.color = "#d8000c";
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            if (T <= C) {
+                resultDiv.textContent = "Sua média desejada deve ser maior que a média atual.";
+                resultDiv.style.backgroundColor = "#fffbe6";
+                resultDiv.style.borderColor = "#ffe58f";
+                resultDiv.style.color = "#9f6000";
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            if (T > 5) {
+                resultDiv.textContent = "A média desejada não pode ser maior que 5.";
+                resultDiv.style.backgroundColor = "#fff0f0";
+                resultDiv.style.borderColor = "#ffbaba";
+                resultDiv.style.color = "#d8000c";
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            // Caso especial: é impossível atingir 5.0 perfeito se já tem notas < 5
+            if (T === 5 && C < 5) {
+                 resultDiv.textContent = "É matematicamente impossível atingir uma média 5.0 perfeita se você já tem notas menores que 5.";
+                resultDiv.style.backgroundColor = "#fffbe6";
+                resultDiv.style.borderColor = "#ffe58f";
+                resultDiv.style.color = "#9f6000";
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            // 3. Aplica a fórmula matemática
+            const numerador = N * (T - C);
+            const denominador = 5 - T; // O 5 é fixo, pois estamos calculando com novas notas 5
+            const X_raw = numerador / denominador;
+            
+            // 4. Arredonda o resultado PARA CIMA
+            const X_final = Math.ceil(X_raw);
+
+            // 5. Exibe o resultado
+            resultDiv.textContent = `Você precisa de ${X_final} novas avaliações nota 5 para atingir a média ${T}.`;
+            resultDiv.style.backgroundColor = "#e6f7ff";
+            resultDiv.style.borderColor = "#b3e0ff";
+            resultDiv.style.color = "#0056b3";
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
